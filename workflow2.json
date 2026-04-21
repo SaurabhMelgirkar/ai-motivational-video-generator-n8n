@@ -1,0 +1,139 @@
+{
+    "name": "AI Motivational Video Generator",
+    "nodes": [
+        {
+            "parameters": {},
+            "id": "node-1",
+            "name": "Manual Trigger",
+            "type": "n8n-nodes-base.manualTrigger",
+            "typeVersion": 1,
+            "position": [0, 300]
+        },
+        {
+            "parameters": {
+                "jsCode": "return [{ json: { quote: 'Push yourself because no one else is going to do it for you' } }];"
+            },
+            "id": "node-2",
+            "name": "Set Quote",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [220, 300],
+            "notesInFlow": true,
+            "notes": "Edit the code to change your quote."
+        },
+        {
+            "parameters": {
+                "method": "GET",
+                "url": "https://translate.google.com/translate_tts",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "ie",
+                            "value": "UTF-8"
+                        },
+                        {
+                            "name": "client",
+                            "value": "tw-ob"
+                        },
+                        {
+                            "name": "tl",
+                            "value": "en"
+                        },
+                        {
+                            "name": "q",
+                            "value": "={{ $json.quote }}"
+                        }
+                    ]
+                },
+                "options": {
+                    "response": {
+                        "response": {
+                            "responseFormat": "file",
+                            "outputPropertyName": "audio"
+                        }
+                    }
+                }
+            },
+            "id": "node-3",
+            "name": "Text to Speech",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4,
+            "position": [440, 300],
+            "notesInFlow": true,
+            "notes": "FREE TTS via Google Translate API - No API key required!"
+        },
+        {
+            "parameters": {
+                "fileName": "C:\\Users\\acer\\.n8n-files\\voice.mp3",
+                "dataPropertyName": "audio"
+            },
+            "id": "node-4",
+            "name": "Save Audio",
+            "type": "n8n-nodes-base.writeBinaryFile",
+            "typeVersion": 1,
+            "position": [660, 300],
+            "notesInFlow": true,
+            "notes": "Saves audio to C:\\Users\\acer\\.n8n-files\\voice.mp3"
+        },
+        {
+            "parameters": {
+                "command": "ffmpeg -y -loop 1 -i \"C:\\\\Users\\\\acer\\\\.n8n-files\\\\bg.jpg\" -i \"C:\\\\Users\\\\acer\\\\.n8n-files\\\\voice.mp3\" -c:v libx264 -tune stillimage -c:a aac -b:a 192k -pix_fmt yuv420p -shortest \"C:\\\\Users\\\\acer\\\\.n8n-files\\\\output.mp4\""
+            },
+            "id": "node-5",
+            "name": "Generate Video",
+            "type": "n8n-nodes-base.executeCommand",
+            "typeVersion": 1,
+            "position": [880, 300]
+        }
+    ],
+    "connections": {
+        "Manual Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Set Quote",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Set Quote": {
+            "main": [
+                [
+                    {
+                        "node": "Text to Speech",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Text to Speech": {
+            "main": [
+                [
+                    {
+                        "node": "Save Audio",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Save Audio": {
+            "main": [
+                [
+                    {
+                        "node": "Generate Video",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    }
+}

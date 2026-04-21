@@ -1,0 +1,7 @@
+# Ignore n8n generated files
+output.mp4
+voice.mp3
+
+# Ignore temporary/system files
+.DS_Store
+Thumbs.db
